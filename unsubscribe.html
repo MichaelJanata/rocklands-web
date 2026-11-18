@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Stop emails — Rocklands</title>
+<link rel="stylesheet" href="legal.css">
+<style>
+  .stop { font: inherit; font-weight: 600; padding: 12px 20px; border-radius: 10px; border: 0; background: #b4532a; color: #fff; cursor: pointer; }
+  .stop:disabled { opacity: 0.5; cursor: default; }
+  #result { margin-top: 16px; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&larr; Rocklands</a>
+  <h1 id="heading">Stop emails</h1>
+  <p id="intro">Tap the button and we won't send you these emails any more. You can switch them back on in the app under Settings &rarr; Account.</p>
+  <p><button class="stop" id="stop" type="button">Stop these emails</button></p>
+  <p id="result" role="status"></p>
+</main>
+<script>
+  // Calls the emails Edge Function with the signed link from the email. A button, not an
+  // automatic call, so mail scanners that open links don't unsubscribe anyone.
+  (function () {
+    var FUNCTION_URL = 'https://ztdzfywiujpallyjdiai.supabase.co/functions/v1/emails';
+    var params = new URLSearchParams(location.search);
+    var u = params.get('u'), k = params.get('k'), s = params.get('s');
+    var NAMES = { season: 'season pass emails', news: 'news emails' };
+    var name = NAMES[k];
+    var btn = document.getElementById('stop'), out = document.getElementById('result');
+    if (name) {
+      document.getElementById('heading').textContent = 'Stop ' + name;
+      document.getElementById('intro').textContent = "Tap the button and we won't send you " + name + ' any more. You can switch them back on in the app under Settings → Account.';
+      btn.textContent = 'Stop ' + name;
+      document.title = 'Stop ' + name + ' — Rocklands';
+    }
+    if (!u || !s || !name) {
+      btn.disabled = true;
+      out.textContent = 'This link is incomplete. Open it again from the email, or switch emails off in the app under Settings → Account.';
+      return;
+    }
+    btn.addEventListener('click', function () {
+      btn.disabled = true;
+      out.textContent = 'Saving…';
+      fetch(FUNCTION_URL + '?u=' + encodeURIComponent(u) + '&k=' + encodeURIComponent(k) + '&s=' + encodeURIComponent(s), { method: 'POST' })
+        .then(function (r) { return r.json().then(function (b) { return { ok: r.ok, body: b }; }); })
+        .then(function (r) {
+          if (r.ok) { out.textContent = "Done. You won't get " + name + ' any more.'; }
+          else { out.textContent = (r.body && r.body.error) || 'Something went wrong. Please try again.'; btn.disabled = false; }
+        })
+        .catch(function () { out.textContent = 'No connection. Please try again.'; btn.disabled = false; });
+    });
+  })();
+</script>
+</body>
+</html>
