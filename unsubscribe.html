@@ -27,7 +27,7 @@
     var FUNCTION_URL = 'https://ztdzfywiujpallyjdiai.supabase.co/functions/v1/emails';
     var params = new URLSearchParams(location.search);
     var u = params.get('u'), k = params.get('k'), s = params.get('s');
-    var NAMES = { season: 'season pass emails', news: 'news emails' };
+    var NAMES = { season: 'subscription reminders', news: 'news emails' };
     var name = NAMES[k];
     var btn = document.getElementById('stop'), out = document.getElementById('result');
     if (name) {
