@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Email Confirmed — Rocklands</title>
+<title>Confirm your email — Rocklands</title>
 <style>
   :root {
     --bg: #f5f2ec;
@@ -59,7 +59,7 @@
     line-height: 1.5;
     margin: 0 0 28px;
   }
-  a.button {
+  .button {
     display: inline-block;
     background: var(--accent);
     color: white;
@@ -72,15 +72,92 @@
     margin-top: 20px;
     font-size: 0.85rem;
   }
+  .check.warn { background: var(--accent); }
+  button.button {
+    border: 0;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button.button:disabled { opacity: 0.6; cursor: default; }
+  .error { color: var(--accent); margin: 16px 0 0; }
+  a { color: var(--accent); }
 </style>
 </head>
 <body>
 <main>
-  <div class="check">&#10003;</div>
-  <h1>Email confirmed</h1>
-  <p>Your Rocklands account is ready. Head back to the app and sign in with the email and password you signed up with.</p>
-  <a class="button" href="mobile://" id="open-app">Open Rocklands</a>
-  <p class="fallback">Nothing happened? Just reopen Rocklands from your home screen.</p>
+  <!-- From the sign-up email (docs/email-templates in the app repo): nothing is confirmed until
+       the button is tapped, so a mail scanner that opens the link can't use it up. -->
+  <section id="confirm" hidden>
+    <h1>Confirm your email</h1>
+    <p>Tap the button to finish setting up your Rocklands account.</p>
+    <button class="button" type="button" id="confirm-button">Confirm my email</button>
+    <p class="error" id="confirm-error" hidden></p>
+  </section>
+
+  <section id="done" hidden>
+    <div class="check">&#10003;</div>
+    <h1>Email confirmed</h1>
+    <p>Your Rocklands account is ready. Head back to the app and sign in with the email and password you signed up with.</p>
+    <a class="button" href="mobile://">Open Rocklands</a>
+    <p class="fallback">Nothing happened? Just reopen Rocklands from your home screen.</p>
+  </section>
+
+  <section id="expired" hidden>
+    <div class="check warn">!</div>
+    <h1>This link has expired or was already used</h1>
+    <p>If you've already confirmed your email, just sign in in the app. If not, sign up again in the app with the same email address and you'll get a new email. Stuck? Write to <a href="mailto:support@rocklandsapp.co.za">support@rocklandsapp.co.za</a>.</p>
+    <a class="button" href="mobile://">Open Rocklands</a>
+  </section>
+
+  <noscript><p>This page needs JavaScript to confirm your email.</p></noscript>
 </main>
+<script>
+  // The Supabase project's public address (it's in the app too). Its verify endpoint needs no key.
+  var SUPABASE_URL = 'https://ztdzfywiujpallyjdiai.supabase.co';
+
+  var query = new URLSearchParams(location.search);
+  var fragment = new URLSearchParams(location.hash.slice(1));
+  var tokenHash = query.get('token_hash');
+  var type = query.get('type') || 'email';
+  // Emails sent with the old template confirm on supabase.co and then redirect here, with a
+  // session on success or an error code on failure in the address. Don't leave either in it.
+  var oldError = fragment.get('error_code') || fragment.get('error') || query.get('error_code') || query.get('error');
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+
+  function show(id) {
+    var sections = document.querySelectorAll('section');
+    for (var i = 0; i < sections.length; i++) sections[i].hidden = sections[i].id !== id;
+  }
+
+  if (tokenHash) show('confirm');
+  else if (oldError) show('expired');
+  else show('done');
+
+  var button = document.getElementById('confirm-button');
+  var errorText = document.getElementById('confirm-error');
+  button.addEventListener('click', function () {
+    button.disabled = true;
+    button.textContent = 'Confirming…';
+    errorText.hidden = true;
+    fetch(SUPABASE_URL + '/auth/v1/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: type, token_hash: tokenHash }),
+    })
+      .then(function (res) {
+        if (res.status === 429 || res.status >= 500) throw new Error('retry');
+        // The link is spent either way: a reload shouldn't offer the button again.
+        history.replaceState(null, '', location.pathname);
+        show(res.ok ? 'done' : 'expired');
+      })
+      .catch(function () {
+        errorText.textContent = "Couldn't reach the server. Check your connection and try again.";
+        errorText.hidden = false;
+        button.disabled = false;
+        button.textContent = 'Confirm my email';
+      });
+  });
+</script>
 </body>
 </html>
