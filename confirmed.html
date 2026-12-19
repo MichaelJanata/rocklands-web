@@ -103,6 +103,36 @@
     <p class="fallback">Nothing happened? Just reopen Rocklands from your home screen.</p>
   </section>
 
+  <!-- Email change (docs/email-templates/change-email.html in the app repo). "Secure email change"
+       sends a link to the old and the new address; the change needs both. -->
+  <section id="confirm-change" hidden>
+    <h1>Confirm your email change</h1>
+    <p>Tap the button to confirm. The change goes through once it's confirmed from both your old and your new address.</p>
+    <button class="button" type="button" id="confirm-change-button">Confirm the change</button>
+    <p class="error" id="confirm-change-error" hidden></p>
+  </section>
+
+  <section id="half" hidden>
+    <div class="check">&#10003;</div>
+    <h1>One more step</h1>
+    <p>This address is confirmed. Now tap the button in the same email we sent to your other address. Until then your account keeps its old email address.</p>
+  </section>
+
+  <section id="changed" hidden>
+    <div class="check">&#10003;</div>
+    <h1>Email address changed</h1>
+    <p>Your Rocklands account now uses your new email address. Sign in with it from now on; your password stays the same.</p>
+    <a class="button" href="mobile://">Open Rocklands</a>
+    <p class="fallback">Nothing happened? Just reopen Rocklands from your home screen.</p>
+  </section>
+
+  <section id="expired-change" hidden>
+    <div class="check warn">!</div>
+    <h1>This link has expired or was already used</h1>
+    <p>If you've already confirmed it, there's nothing more to do. If not, change your email again in the app under Settings → Account, and you'll get new emails. Stuck? Write to <a href="mailto:support@rocklandsapp.co.za">support@rocklandsapp.co.za</a>.</p>
+    <a class="button" href="mobile://">Open Rocklands</a>
+  </section>
+
   <section id="expired" hidden>
     <div class="check warn">!</div>
     <h1>This link has expired or was already used</h1>
@@ -120,9 +150,14 @@
   var fragment = new URLSearchParams(location.hash.slice(1));
   var tokenHash = query.get('token_hash');
   var type = query.get('type') || 'email';
-  // Emails sent with the old template confirm on supabase.co and then redirect here, with a
+  var isChange = type === 'email_change';
+  // Emails sent with the old templates confirm on supabase.co and then redirect here, with a
   // session on success or an error code on failure in the address. Don't leave either in it.
+  // An email change also says how far it got: a message after the first of its two links, and
+  // type=email_change with the session after the second.
   var oldError = fragment.get('error_code') || fragment.get('error') || query.get('error_code') || query.get('error');
+  var oldHalf = /other email/i.test(fragment.get('message') || '');
+  var oldChanged = fragment.get('type') === 'email_change';
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
 
   function show(id) {
@@ -130,12 +165,15 @@
     for (var i = 0; i < sections.length; i++) sections[i].hidden = sections[i].id !== id;
   }
 
-  if (tokenHash) show('confirm');
-  else if (oldError) show('expired');
+  if (tokenHash) show(isChange ? 'confirm-change' : 'confirm');
+  else if (oldError) show(isChange ? 'expired-change' : 'expired');
+  else if (oldHalf) show('half');
+  else if (oldChanged) show('changed');
   else show('done');
 
-  var button = document.getElementById('confirm-button');
-  var errorText = document.getElementById('confirm-error');
+  var button = document.getElementById(isChange ? 'confirm-change-button' : 'confirm-button');
+  var errorText = document.getElementById(isChange ? 'confirm-change-error' : 'confirm-error');
+  var buttonLabel = button.textContent;
   button.addEventListener('click', function () {
     button.disabled = true;
     button.textContent = 'Confirming…';
@@ -149,13 +187,20 @@
         if (res.status === 429 || res.status >= 500) throw new Error('retry');
         // The link is spent either way: a reload shouldn't offer the button again.
         history.replaceState(null, '', location.pathname);
-        show(res.ok ? 'done' : 'expired');
+        if (!res.ok) return show(isChange ? 'expired-change' : 'expired');
+        if (!isChange) return show('done');
+        // The second confirmation answers with a session (only read, never kept); the first
+        // with a message asking for the other address.
+        return res.json().then(
+          function (body) { show(body && body.access_token ? 'changed' : 'half'); },
+          function () { show('half'); }
+        );
       })
       .catch(function () {
         errorText.textContent = "Couldn't reach the server. Check your connection and try again.";
         errorText.hidden = false;
         button.disabled = false;
-        button.textContent = 'Confirm my email';
+        button.textContent = buttonLabel;
       });
   });
 </script>
