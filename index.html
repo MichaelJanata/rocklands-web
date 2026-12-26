@@ -89,6 +89,19 @@
     border-radius: 10px;
   }
   a.store:hover { opacity: 0.9; }
+  /* The app is for iPhone only, not offered on Macs: on a computer, say so instead of the button. */
+  .card p.computer {
+    display: none;
+    margin: 0;
+    padding: 14px;
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    font-weight: 600;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    a.store { display: none; }
+    .card p.computer { display: block; }
+  }
   .links {
     display: flex;
     flex-wrap: wrap;
@@ -117,7 +130,8 @@
   <div class="card">
     <p>Over 4,000 problems on more than 1,400 boulders, with topo photos and every boulder pinned on the map. The guide and its photos work without signal.</p>
     <a class="store" href="https://apps.apple.com/app/id6770947699">Get it on the App Store</a>
-    <p class="small">Free for iPhone and iPad. A yearly subscription, with 3 days free for new subscribers, adds the high-resolution map, offline maps, topo zoom and a choice of grades.</p>
+    <p class="computer">To get the app, open rocklandsapp.co.za on your iPhone.</p>
+    <p class="small">Free for iPhone. A yearly subscription, with 3 days free for new subscribers, adds the high-resolution map, offline maps, topo zoom and a choice of grades.</p>
     <p class="small">Not available in EU countries yet.</p>
   </div>
   <div class="links">
