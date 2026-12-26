@@ -5,12 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rocklands — Bouldering Guide</title>
 <meta name="description" content="The complete offline bouldering guide to Rocklands, South Africa.">
+<meta name="apple-itunes-app" content="app-id=6770947699">
+<link rel="icon" type="image/png" href="app-icon.png">
+<link rel="apple-touch-icon" href="app-icon.png">
 <style>
   :root {
     --bg: #f5f2ec;
     --ink: #1c1a17;
     --muted: #6b6459;
     --accent: #b5502e;
+    --button: #b5502e;
     --card: #ffffff;
   }
   @media (prefers-color-scheme: dark) {
@@ -40,6 +44,13 @@
     max-width: 480px;
     width: 100%;
   }
+  .icon {
+    display: block;
+    width: 104px;
+    height: 104px;
+    margin: 0 auto 20px;
+    border-radius: 23px;
+  }
   h1 {
     font-size: clamp(2rem, 6vw, 2.75rem);
     margin: 0 0 8px;
@@ -49,6 +60,7 @@
     color: var(--muted);
     font-size: 1.05rem;
     margin: 0 0 32px;
+    text-wrap: balance;
   }
   .card {
     background: var(--card);
@@ -59,23 +71,38 @@
   .card p {
     margin: 0 0 20px;
     line-height: 1.5;
+    text-wrap: balance;
   }
+  .card p.small {
+    margin: 16px 0 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  a.store {
+    display: block;
+    background: var(--button);
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1.05rem;
+    padding: 14px;
+    border-radius: 10px;
+  }
+  a.store:hover { opacity: 0.9; }
   .links {
     display: flex;
-    flex-direction: column;
-    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 20px;
+    margin-top: 28px;
   }
   a.link {
     color: var(--accent);
-    text-decoration: none;
-    font-weight: 600;
-    padding: 10px;
-    border-radius: 8px;
-    border: 1px solid currentColor;
+    font-size: 0.95rem;
+    padding: 8px 0;
   }
-  a.link:hover { opacity: 0.8; }
   footer {
-    margin-top: 32px;
+    margin-top: 20px;
     font-size: 0.85rem;
     color: var(--muted);
   }
@@ -84,16 +111,20 @@
 </head>
 <body>
 <main>
+  <img class="icon" src="app-icon.png" alt="" width="104" height="104">
   <h1>Rocklands</h1>
   <p class="tagline">The complete offline bouldering guide to Rocklands, South Africa.</p>
   <div class="card">
-    <p>The full site — sign-up, App Store links, and more — is on its way. In the meantime, here's what you need:</p>
-    <div class="links">
-      <a class="link" href="terms.html">Terms of Service</a>
-      <a class="link" href="privacy.html">Privacy Policy</a>
-      <a class="link" href="support.html">Support</a>
-      <a class="link" href="paia.html">PAIA Manual</a>
-    </div>
+    <p>Over 4,000 problems on more than 1,400 boulders, with topo photos and every boulder pinned on the map. The guide and its photos work without signal.</p>
+    <a class="store" href="https://apps.apple.com/app/id6770947699">Get it on the App Store</a>
+    <p class="small">Free for iPhone and iPad. A yearly subscription, with 3 days free for new subscribers, adds the high-resolution map, offline maps, topo zoom and a choice of grades.</p>
+    <p class="small">Not available in EU countries yet.</p>
+  </div>
+  <div class="links">
+    <a class="link" href="support.html">Support</a>
+    <a class="link" href="terms.html">Terms of Service</a>
+    <a class="link" href="privacy.html">Privacy Policy</a>
+    <a class="link" href="paia.html">PAIA Manual</a>
   </div>
   <footer>&copy; <span id="year"></span> Rocklands</footer>
 </main>
